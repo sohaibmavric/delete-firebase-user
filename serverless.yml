@@ -1,0 +1,93 @@
+service: test-user-deletion-api-dev
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  stage: dev
+  region: us-east-1
+  
+  vpc:
+    securityGroupIds:
+      - ${env:SECURITY_GROUP_ID}
+    subnetIds:
+      - ${env:SUBNET_ID_1}
+      - ${env:SUBNET_ID_2}
+  
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: events:PutEvents
+          Resource: '*'
+        - Effect: Allow
+          Action:
+            - ec2:CreateNetworkInterface
+            - ec2:DescribeNetworkInterfaces
+            - ec2:DeleteNetworkInterface
+            - ec2:AssignPrivateIpAddresses
+            - ec2:UnassignPrivateIpAddresses
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+          Resource: '*'
+  
+  environment:
+    EVENT_BUS_NAME: ${env:EVENT_BUS_NAME}
+    NODE_ENV: development
+
+functions:
+  # NestJS API - VPC Lambda
+  api:
+    handler: dist/main.handler
+    timeout: 30
+    memorySize: 512
+    events:
+      - httpApi:
+          path: /{proxy+}
+          method: ANY
+      - httpApi:
+          path: /
+          method: ANY
+
+  # Firebase Worker - NO VPC (needs internet access)
+  firebaseWorker:
+    handler: dist/lambda/firebase-worker.handler
+    timeout: 30
+    memorySize: 256
+    vpc:
+      securityGroupIds: []
+      subnetIds: []
+    environment:
+      FIREBASE_PROJECT_ID: ${env:FIREBASE_PROJECT_ID}
+      FIREBASE_PRIVATE_KEY: ${env:FIREBASE_PRIVATE_KEY}
+      FIREBASE_CLIENT_EMAIL: ${env:FIREBASE_CLIENT_EMAIL}
+    events:
+      - eventBridge:
+          pattern:
+            source:
+              - app.user
+            detail-type:
+              - firebase.user.delete
+
+plugins:
+  - serverless-offline
+
+custom:
+  serverless-offline:
+    httpPort: 3005
+    lambdaPort: 3006
+
+package:
+  individually: false
+  patterns:
+    - '!.git/**'
+    - '!.vscode/**'
+    - '!src/**'
+    - '!test/**'
+    - '!lambda/**'
+    - '!scripts/**'
+    - '!*.md'
+    - '!node_modules/@types/**'
+    - 'dist/**'
+    - 'node_modules/**'
+  

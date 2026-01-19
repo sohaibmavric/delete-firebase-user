@@ -1,0 +1,15 @@
+{
+  "version": "0",
+  "id": "test-event-12345",
+  "detail-type": "firebase.user.delete",
+  "source": "app.user",
+  "account": "123456789012",
+  "time": "2026-01-19T12:00:00Z",
+  "region": "us-east-1",
+  "resources": [],
+  "detail": {
+    "userId": "test-user-123",
+    "firebaseUid": "BNvioKg1n2T9aR0scKR6JsOY1w03",
+    "deletedAt": "2026-01-19T12:00:00.000Z"
+  }
+}
