@@ -1,15 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { EventBridgeService } from '../event-bridge.service';
+import { LambdaInvokerService } from '../lambda-invoker.service';
 
 @Injectable()
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
 
-  constructor(private readonly eventBridge: EventBridgeService) {}
+  constructor(private readonly lambdaInvoker: LambdaInvokerService) {}
 
   async deleteAccount(userId: string, firebaseUid: string): Promise<void> {
     this.deleteUserFromDatabase(userId);
-    await this.eventBridge.emitFirebaseDeleteEvent({ userId, firebaseUid });
+    await this.lambdaInvoker.invokeFirebaseWorker({ userId, firebaseUid });
     this.logger.log(`User ${userId} deletion initiated`);
   }
 

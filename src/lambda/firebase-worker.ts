@@ -6,11 +6,9 @@ import * as admin from 'firebase-admin';
 let initialized = false;
 
 interface FirebaseDeleteEvent {
-  detail: {
-    userId: string;
-    firebaseUid: string;
-    deletedAt: string;
-  };
+  userId: string;
+  firebaseUid: string;
+  deletedAt: string;
 }
 
 function initFirebase(): void {
@@ -37,7 +35,7 @@ function initFirebase(): void {
 export const handler = async (event: FirebaseDeleteEvent): Promise<void> => {
   initFirebase();
 
-  const { firebaseUid, userId } = event.detail;
+  const { firebaseUid, userId } = event;
 
   if (!firebaseUid) {
     throw new Error('firebaseUid is required');

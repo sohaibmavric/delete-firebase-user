@@ -1,4 +1,4 @@
-service: test-user-deletion-api-dev
+service: test-user-deletion-api
 
 provider:
   name: aws
@@ -17,7 +17,7 @@ provider:
     role:
       statements:
         - Effect: Allow
-          Action: events:PutEvents
+          Action: lambda:InvokeFunction
           Resource: '*'
         - Effect: Allow
           Action:
@@ -32,7 +32,6 @@ provider:
           Resource: '*'
   
   environment:
-    EVENT_BUS_NAME: ${env:EVENT_BUS_NAME}
     NODE_ENV: development
 
 functions:
@@ -41,6 +40,8 @@ functions:
     handler: dist/main.handler
     timeout: 30
     memorySize: 512
+    environment:
+      FIREBASE_WORKER_FUNCTION_NAME: ${self:service}-${self:provider.stage}-firebaseWorker
     events:
       - httpApi:
           path: /{proxy+}
@@ -61,13 +62,6 @@ functions:
       FIREBASE_PROJECT_ID: ${env:FIREBASE_PROJECT_ID}
       FIREBASE_PRIVATE_KEY: ${env:FIREBASE_PRIVATE_KEY}
       FIREBASE_CLIENT_EMAIL: ${env:FIREBASE_CLIENT_EMAIL}
-    events:
-      - eventBridge:
-          pattern:
-            source:
-              - app.user
-            detail-type:
-              - firebase.user.delete
 
 plugins:
   - serverless-offline
